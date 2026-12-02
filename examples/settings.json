@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Bash(git status)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "mcp__d365-erp-uat__data_find_entity_type",
+      "mcp__d365-erp-uat__data_get_entity_metadata",
+      "mcp__d365-erp-uat__data_find_entities",
+      "mcp__d365-erp-uat__data_find_entities_sql",
+      "mcp__d365-erp-uat__form_find_menu_item",
+      "mcp__d365-erp-uat__api_find_actions"
+    ],
+    "ask": [
+      "Bash(python *)",
+      "Bash(python3 *)",
+      "Bash(git checkout *)",
+      "Edit(docs/**)",
+      "mcp__d365-erp-uat__data_create_entities",
+      "mcp__d365-erp-uat__data_update_entities",
+      "mcp__d365-erp-uat__data_delete_entities",
+      "mcp__d365-erp-uat__form_set_control_values",
+      "mcp__d365-erp-uat__form_click_control",
+      "mcp__d365-erp-uat__form_save_form",
+      "mcp__d365-erp-uat__api_invoke_action"
+    ],
+    "deny": [
+      "Edit(Metadata/**)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/*.pfx)",
+      "Read(**/*.pem)",
+      "Read(secrets/**)",
+      "Bash(git push *)",
+      "Bash(git commit *)",
+      "Bash(git reset *)",
+      "Bash(curl *)",
+      "Bash(wget *)"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "d365fo-erp-mcp-guide",
+  "description": "Use the Dynamics 365 ERP MCP server safely from an AI agent: read first, write only with a yes.",
+  "owner": {
+    "name": "Nurlin Aberra"
+  },
+  "plugins": [
+    {
+      "name": "d365fo-erp-mcp-guide",
+      "source": "./",
+      "description": "Guides an AI agent through Dynamics 365 ERP MCP lookups, and stops for an explicit yes before any change to F&O."
+    }
+  ]
+}

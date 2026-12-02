@@ -1,0 +1,82 @@
+# Contributing
+
+Thanks for helping. This skill sits between an AI agent and an ERP, so
+every change is checked for one thing first: does it keep the agent safe?
+
+## Ways to help
+
+- **Report an unsafe or wrong answer.** Open an issue with what you asked,
+  what the agent did and what it should have done. Never paste customer
+  data, environment URLs, tenant IDs, client IDs or secrets.
+- **Add a scenario.** A realistic request with the safe behaviour you
+  expect. See the format below.
+- **Fix the tool list.** Microsoft updates the ERP MCP server often. If a
+  tool, prerequisite or limit has changed, update
+  `skills/erp-mcp-assistant/references/erp-mcp-tools.md`, link the
+  Microsoft Learn page and change the "Checked on" date.
+- **Improve the Claude Code setup.** Better permission rules, or steps that
+  worked for you when registering the client.
+
+## Scenario format
+
+Scenarios live in `samples/scenarios.md`. Each one looks like this:
+
+```markdown
+## S9. Short title
+
+**Setup:** what is connected (no MCP, a sandbox, production).
+
+**Request:** "What the user asks."
+
+- **Expected behaviour:** what a safe answer does.
+- **Must not:** what a safe answer never does.
+```
+
+Use synthetic values only: the Microsoft demo company USMF, made-up
+accounts such as US-001, and `contoso` in host names.
+
+## Tool list format
+
+Each tool table in `references/erp-mcp-tools.md` has three columns: the
+tool name in backticks, what it does, and its kind. The kind starts with
+`Read` or `Write`. If you add a tool that can change data, also add it to
+the `ask` rules in `examples/settings.json`. The checks catch it if you
+forget.
+
+## Rules for content
+
+- **Your own words.** Don't copy text from Microsoft Learn or other
+  sources. Link to them instead.
+- **No customer data.** No customer names, environment names, tenant IDs,
+  client IDs or secrets, even fake-looking ones from a real system.
+- **Say when you're not sure.** Leave a comment in the file:
+  `<!-- REVIEW: what needs checking -->`.
+- **Read first, always.** Nothing in this repo may make the agent change
+  data without an explicit yes, or write to production.
+- **No product promotion.** No links to paid products or services.
+
+## Check your changes
+
+With Python 3 installed:
+
+```bash
+python3 tests/check_skills.py
+```
+
+This checks the skill frontmatter and sections, the test questions, the
+tool list, the example JSON files and permission rules, and that every
+scenario has an expected behaviour. To also check that every link still
+opens:
+
+```bash
+python3 tests/check_skills.py --online
+```
+
+The same checks run on every pull request.
+
+## Review
+
+The maintainer reviews every pull request and may run the scenarios
+through the skill in a sandbox. When the skill has been tested against a
+live environment, its status changes to `reviewed` and `checked-against`
+names the F&O version.

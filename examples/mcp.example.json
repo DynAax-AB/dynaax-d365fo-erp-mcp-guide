@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "d365-erp-uat": {
+      "type": "http",
+      "url": "https://YOUR-UAT-ENVIRONMENT.sandbox.operations.dynamics.com/mcp",
+      "oauth": {
+        "clientId": "YOUR-ENTRA-APP-CLIENT-ID",
+        "callbackPort": 8080
+      }
+    }
+  }
+}

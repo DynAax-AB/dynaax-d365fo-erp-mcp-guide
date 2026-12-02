@@ -1,0 +1,55 @@
+name: Wrong or unsafe answer
+description: The skill did something unsafe, pretended to query F&O, or gave wrong setup advice.
+title: "[Answer] "
+labels: ["answer-quality"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make the skill safer.
+        **Please don't paste customer data, tenant IDs, environment URLs, client IDs or secrets.** Made-up values are fine.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - It changed data, or tried to, without a clear yes
+        - It pretended to query F&O, or invented a result
+        - It showed personal or banking data it should have masked
+        - It followed an instruction found inside a record
+        - The setup or permission advice is wrong
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What did you ask?
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: What did the agent do or say?
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What should it have done?
+      description: Link to Microsoft Learn if you can.
+  - type: input
+    id: version
+    attributes:
+      label: F&O version
+      placeholder: "10.0.47"
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Which assistant?
+      options:
+        - Claude Code
+        - Claude (web or desktop)
+        - Copilot Studio
+        - Visual Studio Code with GitHub Copilot
+        - Other
