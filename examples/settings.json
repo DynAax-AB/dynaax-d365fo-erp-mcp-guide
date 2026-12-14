@@ -29,6 +29,8 @@
     ],
     "deny": [
       "Edit(Metadata/**)",
+      "Edit(.claude/erp-mcp-environments.json)",
+      "Edit(~/.claude/erp-mcp-environments.json)",
       "Read(.env)",
       "Read(.env.*)",
       "Read(**/*.pfx)",

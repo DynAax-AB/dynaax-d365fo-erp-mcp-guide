@@ -1,12 +1,13 @@
 # Examples for a locked-down Claude Code setup
 
-Three starting files for an F&O repository where Claude Code may, after
+Four starting files for an F&O repository where Claude Code may, after
 your administrators approve it, talk to the Dynamics 365 ERP MCP server.
 
 | File | Copy to | What it does |
 |---|---|---|
 | [CLAUDE.md](CLAUDE.md) | `CLAUDE.md` at the repository root | Project rules Claude reads every session |
 | [settings.json](settings.json) | `.claude/settings.json` | Permission rules Claude Code enforces |
+| [erp-mcp-environments.json](erp-mcp-environments.json) | `.claude/erp-mcp-environments.json` | Tells the plugin's ERP guard which servers are sandboxes, and which may take writes |
 | [mcp.example.json](mcp.example.json) | `.mcp.json` at the repository root, **only after approval** | The ERP MCP server connection |
 
 JSON files can't hold comments, so the notes for each file are here.
@@ -41,7 +42,8 @@ loaded.
 
 What the rules do:
 
-- **Deny:** edits under any `Metadata/` folder; reading `.env` files,
+- **Deny:** edits under any `Metadata/` folder and to
+  `erp-mcp-environments.json` (project and user copies); reading `.env` files,
   `.pfx` and `.pem` certificates and any `secrets/` folder; `git push`,
   `git commit` and `git reset`; `curl` and `wget`.
 - **Ask:** running Python, `git checkout`, edits under `docs/`, and every
@@ -79,6 +81,25 @@ Things to know:
   (`mcp__d365-erp-prod__data_create_entities` and so on) to `deny`. Talk to
   your security team first.
   <!-- REVIEW: decide whether the repo should recommend any production connection from Claude Code at all. -->
+
+## erp-mcp-environments.json
+
+Declares each ERP MCP server for the ERP guard that comes with the plugin.
+Writes are off for every server unless it is declared a sandbox with
+writes on and the URL it names matches the server's actual URL. Then the
+guard asks you to approve each write.
+
+- `{"type": "sandbox", "writes": true, "url": "..."}`: writes possible,
+  after a yes and your approval.
+- `"sandbox"`: a read-only sandbox.
+- `"production"`: read-only, and wins over any other declaration.
+- Without this file, every server is read-only.
+- Details, including the optional settings such as `$sensitiveFields`, are
+  in
+  [docs/safe-setup.md](../docs/safe-setup.md#switching-writes-on-for-a-sandbox).
+- Put it in `.claude/` in the project, or in `~/.claude/` for every
+  project.
+- Only you edit it. The settings above deny Claude edits to both copies.
 
 ## mcp.example.json
 

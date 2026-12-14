@@ -1,0 +1,29 @@
+{
+  "description": "ERP guard: tells the agent which ERP MCP servers are declared what, blocks unknown ERP tools and reads that name sensitive fields, and allows writes only on a declared sandbox with writes on, after the user approves each call.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.+__(data|form|api)_[A-Za-z0-9_]+$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh\" --session-start",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

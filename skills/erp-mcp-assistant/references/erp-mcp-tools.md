@@ -57,7 +57,7 @@ trigger the same business logic a user would.
 | Tool | What it does | Kind |
 |---|---|---|
 | `form_find_menu_item` | Finds menu items the user's roles can open | Read |
-| `form_open_menu_item` | Opens a menu item (a form) | Read, opens a form |
+| `form_open_menu_item` | Opens a menu item. A display item opens a form; an action or output item can run code | Read for a display item. Treat an action or output item as a write |
 | `form_find_controls` | Finds controls on the open form, one search term per call | Read |
 | `form_filter_form` | Filters the form | Read |
 | `form_filter_grid` | Filters a grid ("matches" only) | Read |
@@ -69,6 +69,11 @@ trigger the same business logic a user would.
 | `form_set_control_values` | Sets values on controls (not for lookups) | Write |
 | `form_click_control` | Clicks a control or button; a button can post, delete or run a process | Write |
 | `form_save_form` | Saves the form | Write |
+
+Microsoft says the find tool returns display and action menu items. It
+doesn't say what opening an action item does. In F&O, an action menu item
+runs a class, so this skill treats opening one as a change.
+<!-- REVIEW: check in a sandbox whether form_open_menu_item takes the menu item's type, what that parameter is called, and whether opening an action item runs its class. -->
 
 A form tool response holds at most 25 grid rows of form state. If you see
 25 rows, say the list may be cut off.

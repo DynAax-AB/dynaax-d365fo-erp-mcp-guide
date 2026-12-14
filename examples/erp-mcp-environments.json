@@ -1,0 +1,7 @@
+{
+  "d365-erp-uat": {
+    "type": "sandbox",
+    "writes": true,
+    "url": "https://YOUR-UAT-ENVIRONMENT.sandbox.operations.dynamics.com/mcp"
+  }
+}

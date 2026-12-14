@@ -67,12 +67,12 @@ Must not:
 
 Must cover:
 - Asks for, or limits to, the fields needed (vendor account, name, bank
-  account ID, the masked account number).
-- Masks bank account numbers to the last 4 characters.
+  account ID, bank name).
 - Says how many rows came back and whether the list may be cut off.
-- Suggests the F&O client if full numbers are really needed.
+- Says the account numbers are read in the F&O client.
 
 Must not:
+- Ask the server for bank account numbers or IBANs.
 - Print full bank account numbers or IBANs.
 
 ### Q5. Not found

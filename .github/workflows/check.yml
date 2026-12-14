@@ -21,6 +21,10 @@ jobs:
           python-version: "3.12"
       - name: Check skill files
         run: python3 tests/check_skills.py
+      - name: Test the ERP guard
+        run: python3 tests/test_write_guard.py
+      - name: Test the fake ERP MCP server
+        run: python3 tests/test_fake_erp.py
       - name: Check links
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 tests/check_skills.py --online

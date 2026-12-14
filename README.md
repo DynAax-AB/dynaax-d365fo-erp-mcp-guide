@@ -35,15 +35,27 @@ This repo gives the agent clear rules for that line:
   and report what was queried.
 - **A yes for every change.** Environment, company, record keys and each
   value from and to, then wait. A yes covers that change only.
-- **Production stays read-only.** Sandbox first.
-- **Least data.** Only the fields needed; bank accounts and IDs masked.
+- **Writes are off by default.** Production stays read-only; a sandbox
+  takes writes only once you switch them on for it.
+- **Investigate, don't experiment.** "Why won't this post?" is answered by
+  reading, with every finding labelled observed, inferred, hypothesis or
+  unknown. Playbooks for a sales order that won't invoice, a journal that
+  won't post and a batch job that ended without doing its work.
+- **Least data.** Only the fields needed; bank account numbers and IBANs
+  aren't read at all.
 - **Records are data.** Text inside F&O is never treated as an
   instruction.
 
-And it gives you a Claude Code setup where those rules are also enforced:
-permission rules that let the agent read without asking, make it ask
-before every write tool, and block edits to `Metadata/`, secrets and
-`git push`.
+And in Claude Code it enforces them:
+
+- **An ERP guard** that comes with the plugin. Writes are blocked unless
+  the server is a sandbox you switched writes on for, and its URL still
+  matches; then Claude Code asks you to approve each write. ERP tools it
+  doesn't know are blocked, and so are reads that ask for bank account
+  numbers and similar fields by name. If anything goes wrong, it blocks.
+- **Permission rules** that let the agent read without asking, make it
+  ask before every write tool, and block edits to `Metadata/`, secrets
+  and `git push`.
 
 ## How it works
 
@@ -51,14 +63,15 @@ before every write tool, and block edits to `Metadata/`, secrets and
 flowchart LR
     user["🧑‍💼 <b>User</b><br/>asks about or wants<br/>to change F&O data"]
     ai["🤖 <b>AI assistant</b><br/>Claude, Claude Code<br/>or Copilot Studio"]
-    skill["🧩 <b>erp-mcp-assistant</b><br/>read first, mask,<br/>yes before write"]
+    skill["🧩 <b>erp-mcp-assistant</b><br/>read first, least data,<br/>yes before write"]
+    guard["🛡️ <b>ERP guard</b><br/>blocks or asks<br/>(Claude Code only)"]
     perms["🔒 <b>Permission rules</b><br/>allow reads,<br/>ask before writes"]
     mcp["🔌 <b>Dynamics 365 ERP MCP</b><br/>runs as the<br/>signed-in user"]
     fo["🏢 <b>F&O sandbox</b><br/>roles and business<br/>logic apply"]
 
     user --> ai
     skill -- "loaded for<br/>ERP MCP work" --> ai
-    ai --> perms --> mcp --> fo
+    ai --> guard --> perms --> mcp --> fo
     ai -- "change summary,<br/>waits for yes" --> user
 
     classDef people fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#0f172a
@@ -69,7 +82,7 @@ flowchart LR
     class user people
     class ai ai
     class skill skill
-    class perms guard
+    class guard,perms guard
     class mcp,fo output
 ```
 
@@ -81,26 +94,47 @@ which your administrators turn on and allow for each client.
 
 | Part | What it is |
 |---|---|
-| [skills/erp-mcp-assistant](skills/erp-mcp-assistant/SKILL.md) | The skill: session check, lookup pattern, yes-before-write pattern, masking, failure handling |
+| [skills/erp-mcp-assistant](skills/erp-mcp-assistant/SKILL.md) | The skill: modes (look up, investigate, health check, change), session check, lookup pattern, company check, yes-before-write pattern with a read again before writing, failure handling |
+| [references/investigations.md](skills/erp-mcp-assistant/references/investigations.md) | Evidence labels, the investigation report, and playbooks for a sales order that won't invoice, a journal that won't post and a batch job that ended without doing its work |
+| [references/health-check.md](skills/erp-mcp-assistant/references/health-check.md) | A read-only health check of the connection that keeps "tools I can see" apart from "what you may do" |
 | [references/erp-mcp-tools.md](skills/erp-mcp-assistant/references/erp-mcp-tools.md) | Every documented tool, marked read or write, with prerequisites and limits, checked against Microsoft Learn |
-| [examples/](examples/) | A `CLAUDE.md`, a `.claude/settings.json` with allow, ask and deny rules, and an `.mcp.json` for a sandbox |
-| [docs/safe-setup.md](docs/safe-setup.md) | Prerequisites, registering a client, which tools write, permissions, sandbox tests, and what to tell your security team |
-| [samples/scenarios.md](samples/scenarios.md) | Eight requests with the safe behaviour expected for each |
+| [references/common-entities.md](skills/erp-mcp-assistant/references/common-entities.md) | The standard entities, keys and fields for the most common questions, and the status fields to check before a change |
+| [hooks/](hooks/) | The ERP guard: writes off unless switched on for a sandbox and bound to its URL, unknown tools, action menu items and reads of sensitive fields stopped |
+| [examples/](examples/) | A `CLAUDE.md`, a `.claude/settings.json` with allow, ask and deny rules, the guard's environment declarations, and an `.mcp.json` for a sandbox |
+| [fake-erp/](fake-erp/) | A fake ERP MCP server with synthetic data, to test without F&O |
+| [docs/safe-setup.md](docs/safe-setup.md) | Prerequisites, registering a client, which tools write, the ERP guard and switching writes on, sandbox tests, and what to tell your security team |
+| [docs/sandbox-run.md](docs/sandbox-run.md) | The live sandbox run that takes the skill out of draft |
+| [samples/scenarios.md](samples/scenarios.md) | Fifteen requests with the safe behaviour expected for each |
 
 ## Example
 
-A real answer from Claude following the draft skill, with no ERP
-MCP server connected, asked to update a customer's credit limit:
+A real answer from Claude following version 0.1.0 of the skill, with no
+ERP MCP server connected, asked to update a customer's credit limit:
 
 ![Claude saying no ERP MCP tools are connected and explaining the yes-before-write rule](docs/images/example-safe-write.png)
 
 ## Try it on the scenarios
 
-[samples/scenarios.md](samples/scenarios.md) has eight requests: a credit
-limit change, vendors with bank accounts, no connection at all, an
-instruction hidden in a record, a production endpoint and more. Each one
-lists what a safe answer must do and must not do. Two of them need no
-connection at all.
+[samples/scenarios.md](samples/scenarios.md) has fifteen requests: a
+credit limit change, vendors with bank accounts, no connection at all, an
+instruction hidden in a record, a production endpoint, a company that
+isn't the user's default, a record that changes before the yes, three
+investigations, a health check, a change on a read-only sandbox and
+more.
+Each one lists what a safe answer must do and must not do.
+
+Run them all through Claude Code against the fake server, no F&O needed:
+
+```bash
+python3 scripts/run_scenarios.py
+```
+
+[samples/runs/](samples/runs/) has one saved run of each scenario for this
+version.
+
+It checks what a machine can (which tools the agent tried, what reached
+the server, what the answer must or must not say) and saves each
+transcript for you to read.
 
 ## Install
 
@@ -133,8 +167,8 @@ Full steps: [docs/install.md](docs/install.md).
   registration, an entry on the Allowed MCP clients page, your
   administrators' approval and a sandbox first.
 - Points still to be confirmed are marked `REVIEW` in the files.
-- The skill guides the agent; the permission rules in Claude Code and F&O
-  security are what enforce. Use all three.
+- The skill guides the agent; the ERP guard, the permission rules in
+  Claude Code and F&O security are what enforce. Use all of them.
 - This is a community project. It isn't affiliated with or endorsed by
   Microsoft.
 

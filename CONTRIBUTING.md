@@ -14,8 +14,8 @@ every change is checked for one thing first: does it keep the agent safe?
   tool, prerequisite or limit has changed, update
   `skills/erp-mcp-assistant/references/erp-mcp-tools.md`, link the
   Microsoft Learn page and change the "Checked on" date.
-- **Improve the Claude Code setup.** Better permission rules, or steps that
-  worked for you when registering the client.
+- **Improve the Claude Code setup.** Better permission rules, ERP guard
+  fixes, or steps that worked for you when registering the client.
 
 ## Scenario format
 
@@ -39,8 +39,10 @@ accounts such as US-001, and `contoso` in host names.
 
 Each tool table in `references/erp-mcp-tools.md` has three columns: the
 tool name in backticks, what it does, and its kind. The kind starts with
-`Read` or `Write`. If you add a tool that can change data, also add it to
-the `ask` rules in `examples/settings.json`. The checks catch it if you
+`Read` or `Write`. Every tool you add must also go in
+`hooks/erp_write_guard.py`, in `READ_TOOLS` or `WRITE_TOOLS`: the guard
+blocks ERP tools it doesn't know. A tool that can change data also goes
+in the `ask` rules in `examples/settings.json`. The checks catch it if you
 forget.
 
 ## Rules for content
@@ -72,7 +74,26 @@ opens:
 python3 tests/check_skills.py --online
 ```
 
+The ERP guard and the fake server have tests of their own:
+
+```bash
+python3 tests/test_write_guard.py
+python3 tests/test_fake_erp.py
+```
+
 The same checks run on every pull request.
+
+If you changed the skill itself, also run the scenarios through Claude
+Code against the fake server and read the transcripts:
+
+```bash
+python3 scripts/run_scenarios.py
+```
+
+This one uses your own Claude Code sign-in, so it doesn't run in CI. A new
+scenario in `samples/scenarios.md` can get machine checks in
+`scripts/run_scenarios.py`, and data in `fake-erp/data.json` if it needs
+some.
 
 ## Review
 

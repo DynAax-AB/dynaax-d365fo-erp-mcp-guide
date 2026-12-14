@@ -1,10 +1,18 @@
 {
   "name": "d365fo-erp-mcp-guide",
-  "description": "A skill for using Microsoft's Dynamics 365 ERP MCP server safely from an AI agent: check what is connected, read first, and write to Finance and Supply Chain Management only after an explicit yes.",
-  "version": "0.1.0",
+  "description": "A skill and an ERP guard for using Microsoft's Dynamics 365 ERP MCP server safely from an AI agent: check what is connected, read first, investigate why a document is stuck with evidence, and write to Finance and Supply Chain Management only on a sandbox you switched writes on for, after an explicit yes.",
+  "version": "0.3.0",
   "author": {
     "name": "Nurlin Aberra"
   },
   "license": "MIT",
-  "keywords": ["dynamics-365", "finance-and-operations", "d365fo", "mcp", "erp-mcp", "ai-agents", "claude-code"]
+  "keywords": [
+    "dynamics-365",
+    "finance-and-operations",
+    "d365fo",
+    "mcp",
+    "erp-mcp",
+    "ai-agents",
+    "claude-code"
+  ]
 }

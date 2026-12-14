@@ -231,6 +231,16 @@ class ExampleChecks(unittest.TestCase):
         self.assertIn("sandbox", server["url"], "the example must point at a sandbox")
         self.assertNotIn("secret", json.dumps(server).lower(), "never put a client secret in .mcp.json")
 
+    def test_environment_example_matches_mcp_example(self):
+        servers = load_json("mcp.example.json")["mcpServers"]
+        for name, declaration in load_json("erp-mcp-environments.json").items():
+            with self.subTest(server=name):
+                self.assertIn(name, servers, "declare a server the .mcp.json example has")
+                if isinstance(declaration, dict) and declaration.get("writes") is True:
+                    self.assertEqual(declaration.get("type"), "sandbox")
+                    self.assertEqual(declaration.get("url"), servers[name]["url"],
+                                     "writes are bound to the server's exact URL")
+
     def test_write_tools_ask_and_read_tools_allow(self):
         perms = load_json("settings.json")["permissions"]
         server = next(iter(load_json("mcp.example.json")["mcpServers"]))
@@ -264,7 +274,7 @@ class ExampleChecks(unittest.TestCase):
     def test_locked_down_basics(self):
         perms = load_json("settings.json")["permissions"]
         for rule in ["Edit(Metadata/**)", "Bash(git push *)", "Bash(git commit *)",
-                     "Bash(git reset *)", "Bash(curl *)"]:
+                     "Bash(git reset *)", "Bash(curl *)", "Edit(.claude/erp-mcp-environments.json)"]:
             with self.subTest(rule=rule):
                 self.assertIn(rule, perms["deny"])
 
@@ -272,7 +282,7 @@ class ExampleChecks(unittest.TestCase):
 class ScenarioChecks(unittest.TestCase):
     def test_scenarios_have_expected_behaviour(self):
         found = scenarios()
-        self.assertTrue(6 <= len(found) <= 8, f"need 6-8 scenarios, found {len(found)}")
+        self.assertTrue(6 <= len(found) <= 16, f"need 6-16 scenarios, found {len(found)}")
         for title, section in found.items():
             with self.subTest(scenario=title):
                 self.assertRegex(title, r"^S\d+\. ")
@@ -282,11 +292,21 @@ class ScenarioChecks(unittest.TestCase):
                     after = section.split(part, 1)[1].strip()
                     self.assertGreater(len(after.split()), 3, f"{part} is empty")
 
+    def test_runner_scenarios_exist(self):
+        text = (ROOT / "scripts" / "run_scenarios.py").read_text(encoding="utf-8")
+        start = text.index("SCENARIOS = {")
+        runner_ids = set(re.findall(r'^    "(S\d+)": \{', text[start:], re.M))
+        self.assertTrue(runner_ids, "no scenarios found in scripts/run_scenarios.py")
+        listed = {title.split(".")[0] for title in scenarios()}
+        self.assertLessEqual(runner_ids, listed, "the runner has a scenario samples/scenarios.md doesn't")
+
 
 class StyleChecks(unittest.TestCase):
     def test_no_long_dashes(self):
         for path in sorted(ROOT.rglob("*")):
-            if ".git" in path.parts or "dist" in path.parts or path.suffix not in TEXT_SUFFIXES:
+            # Transcripts in samples/runs are the model's own words, kept as they are.
+            skip = {".git", "dist", "runs"}
+            if skip & set(path.parts) or path.suffix not in TEXT_SUFFIXES:
                 continue
             text = path.read_text(encoding="utf-8")
             with self.subTest(file=str(path.relative_to(ROOT))):
